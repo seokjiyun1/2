@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>이차함수의 그래프 정복하기</title>
+  <style>
+    :root {
+      --bg: #eef4ff;
+      --card: #ffffff;
+      --primary: #3157d5;
+      --primary-dark: #203ca0;
+      --accent: #ffb703;
+      --text: #17213c;
+      --muted: #67718c;
+      --success: #168a50;
+      --danger: #d64545;
+      --border: #dbe3f5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Pretendard", "Noto Sans KR", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, #dfe8ff 0, transparent 35%),
+        linear-gradient(135deg, var(--bg), #f8fbff);
+      display: flex;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+
+    .game { width: min(820px, 100%); }
+
+    .title-card {
+      text-align: center;
+      background: linear-gradient(135deg, #3157d5, #6639c6);
+      color: white;
+      border-radius: 24px;
+      padding: 28px 20px;
+      box-shadow: 0 14px 35px rgba(49, 87, 213, 0.22);
+      margin-bottom: 18px;
+    }
+
+    .title-card h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 5vw, 46px);
+      letter-spacing: -1.5px;
+    }
+
+    .title-card p {
+      margin: 0;
+      opacity: 0.9;
+      font-size: 16px;
+    }
+
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .status-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 8px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(33, 52, 103, 0.07);
+    }
+
+    .status-label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .status-value {
+      font-weight: 800;
+      font-size: 20px;
+    }
+
+    .timer-warning {
+      color: var(--danger);
+      animation: pulse 0.7s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    .progress-track {
+      height: 12px;
+      background: #dfe6f5;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0 18px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--accent), #ff7b00);
+      transition: width 0.35s ease;
+    }
+
+    .timer-track {
+      height: 8px;
+      background: #eceff7;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: -8px 0 18px;
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #2fb56f, #ffb703);
+      transition: width 1s linear;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: clamp(22px, 5vw, 38px);
+      box-shadow: 0 16px 40px rgba(33, 52, 103, 0.10);
+    }
+
+    .stage-badge {
+      display: inline-block;
+      background: #edf1ff;
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .question-label {
+      color: var(--muted);
+      margin-top: 22px;
+      margin-bottom: 7px;
+      font-size: 15px;
+    }
+
+    .equation {
+      font-family: "Times New Roman", serif;
+      font-size: clamp(34px, 8vw, 54px);
+      font-weight: 700;
+      text-align: center;
+      color: var(--primary-dark);
+      padding: 17px 8px 24px;
+      word-break: keep-all;
+    }
+
+    .instruction {
+      text-align: center;
+      line-height: 1.8;
+      font-size: clamp(17px, 3vw, 21px);
+      margin-bottom: 20px;
+    }
+
+    .base-equation {
+      font-family: "Times New Roman", serif;
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .answer-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin: 15px 0;
+      font-size: 18px;
+    }
+
+    .answer-row input[type="number"] {
+      width: 125px;
+      padding: 12px 13px;
+      border: 2px solid #cbd6f1;
+      border-radius: 12px;
+      font-size: 18px;
+      text-align: center;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .answer-row input[type="number"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(49, 87, 213, 0.12);
+    }
+
+    .radio-group {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 18px 0;
+    }
+
+    .radio-card {
+      position: relative;
+      min-width: 130px;
+    }
+
+    .radio-card input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .radio-card label {
+      display: block;
+      padding: 13px 20px;
+      border: 2px solid #cbd6f1;
+      border-radius: 14px;
+      background: #fff;
+      text-align: center;
+      font-size: 19px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .radio-card input:checked + label {
+      color: white;
+      border-color: var(--primary);
+      background: var(--primary);
+      box-shadow: 0 7px 16px rgba(49, 87, 213, 0.24);
+    }
+
+    .vertex-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 20px 0;
+      font-family: "Times New Roman", serif;
+      font-size: 31px;
+      font-weight: 700;
+    }
+
+    .vertex-box input {
+      width: 105px;
+      padding: 12px;
+      border: 2px solid #cbd6f1;
+      border-radius: 12px;
+      font-size: 21px;
+      text-align: center;
+      outline: none;
+    }
+
+    .vertex-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(49, 87, 213, 0.12);
+    }
+
+    .hint {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      margin: 8px 0 20px;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 13px;
+      padding: 13px 22px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    button:hover { transform: translateY(-2px); }
+    button:active { transform: translateY(0); }
+
+    .primary-btn {
+      color: white;
+      background: var(--primary);
+      box-shadow: 0 8px 18px rgba(49, 87, 213, 0.25);
+    }
+
+    .feedback {
+      min-height: 32px;
+      text-align: center;
+      margin-top: 18px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .correct { color: var(--success); }
+    .wrong { color: var(--danger); }
+
+    .result { text-align: center; }
+
+    .result h2 {
+      font-size: 34px;
+      margin: 8px 0;
+    }
+
+    .result-score {
+      font-size: 54px;
+      font-weight: 900;
+      color: var(--primary);
+      margin: 18px 0;
+    }
+
+    .result-message {
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.7;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 620px) {
+      .status-bar { grid-template-columns: 1fr 1fr; }
+      .status-value { font-size: 18px; }
+      .card { border-radius: 19px; }
+
+      .answer-row {
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .answer-row input[type="number"] { width: 170px; }
+    }
+
+    /* 2단계: 그래프 그리기 */
+    .stage2-shell {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+    }
+
+    .stage2-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .stage2-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(310px, 0.65fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .graph-card,
+    .problem-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 16px 40px rgba(33, 52, 103, 0.10);
+    }
+
+    .graph-card {
+      padding: 14px;
+    }
+
+    .problem-card {
+      padding: 26px;
+      position: sticky;
+      top: 18px;
+    }
+
+    .graph-wrapper {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background-color: #ffffff;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    #coordinate-plane {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background-color: #ffffff;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .grid-line {
+      stroke: #dddddd;
+      stroke-width: 1;
+      shape-rendering: crispEdges;
+    }
+
+    .axis-line {
+      stroke: #000000;
+      stroke-width: 2.6;
+      stroke-linecap: square;
+    }
+
+    .arrow-head {
+      fill: none;
+      stroke: #000000;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .coordinate-number {
+      fill: #000000;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .origin-label {
+      fill: #000000;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 17px;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .axis-label {
+      fill: #000000;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 21px;
+      font-style: italic;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .base-curve {
+      fill: none;
+      stroke: #3157d5;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .target-curve {
+      fill: none;
+      stroke: #ff7b00;
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .student-point {
+      fill: #d64545;
+      stroke: #ffffff;
+      stroke-width: 2.5;
+      cursor: pointer;
+    }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .legend-line {
+      width: 28px;
+      height: 4px;
+      border-radius: 999px;
+      background: #3157d5;
+    }
+
+    .legend-line.target {
+      background: #ff7b00;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #d64545;
+    }
+
+    .stage2-equation {
+      font-family: "Times New Roman", serif;
+      font-size: clamp(34px, 5vw, 50px);
+      color: var(--primary-dark);
+      font-weight: 700;
+      text-align: center;
+      padding: 18px 4px;
+    }
+
+    .stage2-guide {
+      line-height: 1.75;
+      color: var(--text);
+      margin: 6px 0 16px;
+    }
+
+    .point-counter {
+      border-radius: 14px;
+      background: #edf1ff;
+      color: var(--primary);
+      font-weight: 800;
+      text-align: center;
+      padding: 12px;
+      margin: 14px 0;
+    }
+
+    .secondary-btn {
+      color: var(--primary);
+      background: #edf1ff;
+      border: 1px solid #cdd8fa;
+    }
+
+    .danger-lite-btn {
+      color: var(--danger);
+      background: #fff0f0;
+      border: 1px solid #f1caca;
+    }
+
+    .stage2-feedback {
+      min-height: 54px;
+      margin-top: 16px;
+      text-align: center;
+      font-weight: 800;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 900px) {
+      .stage2-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .problem-card {
+        position: static;
+      }
+    }
+
+
+    .stage2-complete {
+      text-align: center;
+      padding: 34px 20px;
+    }
+
+    .stage2-complete h2 {
+      font-size: 34px;
+      margin: 10px 0;
+    }
+
+    .stage2-final-score {
+      font-size: 54px;
+      font-weight: 900;
+      color: var(--primary);
+      margin: 18px 0;
+    }
+
+
+    .stage-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 0 18px;
+    }
+
+    .stage-tab {
+      min-width: 150px;
+      color: var(--muted);
+      background: #ffffff;
+      border: 2px solid var(--border);
+      box-shadow: 0 7px 18px rgba(33, 52, 103, 0.07);
+    }
+
+    .stage-tab.active {
+      color: #ffffff;
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .animation-board {
+      position: relative;
+      width: min(100%, 560px);
+      aspect-ratio: 16 / 10;
+      margin: 10px auto 18px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    #animationGraph {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .animation-equation-label {
+      position: absolute;
+      left: 14px;
+      top: 12px;
+      z-index: 2;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      color: var(--primary-dark);
+      font-family: "Times New Roman", serif;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .choice-list {
+      display: grid;
+      gap: 10px;
+      width: min(100%, 560px);
+      margin: 0 auto 16px;
+    }
+
+    .choice-item {
+      position: relative;
+    }
+
+    .choice-item input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .choice-item label {
+      display: block;
+      padding: 13px 16px;
+      border: 2px solid #cbd6f1;
+      border-radius: 13px;
+      cursor: pointer;
+      text-align: center;
+      background: #ffffff;
+      font-family: "Times New Roman", serif;
+      font-size: 21px;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+
+    .choice-item input:checked + label {
+      color: #ffffff;
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .next-question-btn {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+
+    .start-screen {
+      text-align: center;
+      padding: 52px 28px;
+    }
+
+    .start-screen h2 {
+      margin: 12px 0 10px;
+      font-size: clamp(32px, 5vw, 52px);
+      color: var(--primary-dark);
+    }
+
+    .start-screen p {
+      max-width: 650px;
+      margin: 0 auto 24px;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.7;
+    }
+
+    .start-icon {
+      font-size: 72px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .start-btn {
+      min-width: 220px;
+      padding: 16px 28px;
+      font-size: 22px;
+      letter-spacing: 1px;
+    }
+
+  </style>
+</head>
+<body>
+  <main class="game">
+    <section class="title-card">
+      <h1>이차함수의 그래프 정복하기</h1>
+      <p>평행이동과 꼭짓점을 제한 시간 안에 찾아보세요!</p>
+    </section>
+
+    <section class="card start-screen" id="startScreen">
+      <div class="start-icon">📈</div>
+      <span class="stage-badge">이차함수 학습 게임</span>
+      <h2>그래프 정복을 시작해 볼까요?</h2>
+      <p>
+        1단계: 이차함수 그래프의 평행이동에 대한 이해 &amp; 꼭짓점의 좌표 맞히기<br>
+        2단계: 평행이동을 이용하여 이차함수 그래프 완성하기
+      </p>
+      <button class="primary-btn start-btn" id="startGameBtn">START</button>
+    </section>
+
+    <nav class="stage-tabs hidden" id="stageTabs" aria-label="단계 선택">
+      <button class="stage-tab active" id="stage1Tab">1단계</button>
+      <button class="stage-tab" id="stage2Tab">2단계</button>
+    </nav>
+
+    <section id="gameScreen" class="hidden">
+      <div class="status-bar">
+        <div class="status-item">
+          <span class="status-label">문제</span>
+          <span class="status-value"><span id="currentNumber">1</span> / 10</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">점수</span>
+          <span class="status-value"><span id="score">0</span>점</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">연속 정답</span>
+          <span class="status-value"><span id="streak">0</span>회</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">남은 시간</span>
+          <span class="status-value" id="timerText">15초</span>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <div class="timer-track">
+        <div class="timer-bar" id="timerBar"></div>
+      </div>
+
+      <section class="card">
+        <span class="stage-badge" id="questionTypeBadge">1단계 · 빈칸 채우기</span>
+        <div class="question-label" id="questionLabel">
+          다음 이차함수의 그래프를 살펴보세요.
+        </div>
+        <div class="equation" id="equation"></div>
+
+        <div id="translationQuestion">
+          <div class="instruction">
+            <span class="base-equation" id="baseEquation"></span>의 그래프를
+            선택한 축의 방향으로 입력한 만큼 평행이동
+          </div>
+
+          <div class="radio-group">
+            <div class="radio-card">
+              <input type="radio" id="axisX" name="axisChoice" value="x축" />
+              <label for="axisX">x축</label>
+            </div>
+            <div class="radio-card">
+              <input type="radio" id="axisY" name="axisChoice" value="y축" />
+              <label for="axisY">y축</label>
+            </div>
+          </div>
+
+          <div class="answer-row">
+            <label for="translationAmount">이동량</label>
+            <input id="translationAmount" type="number" placeholder="예: -3" />
+          </div>
+
+          <div class="hint">
+            이동량은 방향을 포함한 정수로 입력하세요.
+          </div>
+        </div>
+
+        <div id="doubleTranslationQuestion" class="hidden">
+          <div class="instruction">
+            <span class="base-equation" id="doubleBaseEquation"></span>의 그래프를
+            x축과 y축 방향으로 각각 평행이동했습니다.
+          </div>
+
+          <div class="answer-row">
+            <strong>x축 이동량</strong>
+            <input id="xTranslationAmount" type="number" placeholder="p" />
+          </div>
+
+          <div class="answer-row">
+            <strong>y축 이동량</strong>
+            <input id="yTranslationAmount" type="number" placeholder="q" />
+          </div>
+
+          <div class="hint">
+            두 축은 이미 정해져 있으므로 이동량만 입력하세요.
+          </div>
+        </div>
+
+        <div id="vertexQuestion" class="hidden">
+          <div class="instruction">
+            이차함수의 그래프의 <strong>꼭짓점 좌표</strong>를 순서쌍으로 입력하세요.
+          </div>
+
+          <div class="vertex-box">
+            <span>(</span>
+            <input id="vertexX" type="number" aria-label="꼭짓점의 x좌표" />
+            <span>,</span>
+            <input id="vertexY" type="number" aria-label="꼭짓점의 y좌표" />
+            <span>)</span>
+          </div>
+
+          <div class="hint">
+            y = a(x − p)² + q의 꼭짓점은 (p, q)입니다.
+          </div>
+        </div>
+
+        <div id="animationQuestion" class="hidden">
+          <div class="instruction">
+            그래프가 이동하는 모습을 보고, 이동한 뒤의 식을 고르세요.
+          </div>
+
+          <div class="animation-board">
+            <div class="animation-equation-label" id="animationBaseEquation"></div>
+            <svg id="animationGraph" viewBox="0 0 560 350" aria-label="포물선 평행이동 애니메이션"></svg>
+          </div>
+
+          <div class="choice-list" id="animationChoices"></div>
+
+          <div class="hint">
+            회색 그래프는 이동 전 위치이고, 파란색 그래프가 이동합니다.
+          </div>
+        </div>
+
+        <div class="buttons">
+          <button class="primary-btn" id="checkBtn">정답 확인</button>
+        </div>
+
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <section class="card result hidden" id="resultScreen">
+      <span class="stage-badge">게임 완료</span>
+      <h2>1단계 정복 결과</h2>
+      <div class="result-score"><span id="finalScore">0</span>점</div>
+      <div class="result-message" id="resultMessage"></div>
+      <div class="buttons">
+        <button class="secondary-btn" id="restartBtn">1단계 다시 풀어보기</button>
+        <button class="primary-btn" id="continueStage2Btn">다음 단계로 계속</button>
+      </div>
+    </section>
+
+    <section class="stage2-shell hidden" id="stage2Screen">
+      <div class="stage2-header">
+        <div>
+          <span class="stage-badge">2단계 · 그래프 그리기</span>
+          <h2 style="margin:10px 0 0;">평행이동으로 포물선 완성하기</h2>
+        </div>
+        <button class="secondary-btn" id="backToResultBtn">1단계 결과로 돌아가기</button>
+      </div>
+
+      <div class="status-bar">
+        <div class="status-item">
+          <span class="status-label">2단계 문제</span>
+          <span class="status-value"><span id="stage2CurrentNumber">1</span> / 10</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">맞힌 문제</span>
+          <span class="status-value"><span id="stage2CorrectCount">0</span>개</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">찍은 점</span>
+          <span class="status-value"><span id="stage2TopPointCount">0</span>개</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">남은 시간</span>
+          <span class="status-value" id="stage2TimerText">60초</span>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-bar" id="stage2ProgressBar"></div>
+      </div>
+
+      <div class="timer-track">
+        <div class="timer-bar" id="stage2TimerBar"></div>
+      </div>
+
+      <div class="stage2-layout">
+        <section class="graph-card">
+          <div class="graph-wrapper">
+            <svg
+              id="coordinate-plane"
+              viewBox="0 0 720 720"
+              role="img"
+              aria-label="마이너스 10부터 10까지의 범위를 가진 좌표평면"
+            ></svg>
+          </div>
+
+          <div class="legend">
+            <div class="legend-item">
+              <span class="legend-line"></span>
+              <span id="baseLegendText">기준 그래프</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot"></span>
+              <span>내가 찍은 점</span>
+            </div>
+            <div class="legend-item hidden" id="targetLegend">
+              <span class="legend-line target"></span>
+              <span>정답 포물선</span>
+            </div>
+          </div>
+        </section>
+
+        <aside class="problem-card">
+          <span class="stage-badge">그래프 문제</span>
+          <div class="stage2-equation" id="stage2Equation"></div>
+
+          <div class="stage2-guide">
+            왼쪽의 파란색 <strong id="stage2BaseText"></strong> 그래프를 참고하여,
+            목표 함수의 그래프가 지나는 <strong>정수 좌표의 점을 5개 이상</strong>
+            좌표평면에 찍으세요.
+          </div>
+
+          <div class="point-counter">
+            찍은 점: <span id="pointCount">0</span>개
+          </div>
+
+          <div class="buttons">
+            <button class="danger-lite-btn" id="clearPointsBtn">점 모두 지우기</button>
+          </div>
+
+          <div class="buttons">
+            <button class="primary-btn" id="showParabolaBtn">포물선 나타내기</button>
+            <button class="primary-btn" id="checkGraphBtn" disabled>정답 확인</button>
+          </div>
+
+          <button class="primary-btn next-question-btn hidden" id="nextGraphQuestionBtn">
+            다음 문제
+          </button>
+
+          <div class="stage2-feedback" id="stage2Feedback" aria-live="polite"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="card stage2-complete hidden" id="stage2CompleteScreen">
+      <span class="stage-badge">2단계 완료</span>
+      <h2>그래프 그리기 결과</h2>
+      <div class="stage2-final-score"><span id="stage2FinalCorrect">0</span> / 10</div>
+      <p class="result-message" id="stage2FinalMessage"></p>
+      <div class="buttons">
+        <button class="secondary-btn" id="retryStage2Btn">2단계 다시 풀기</button>
+        <button class="primary-btn" id="backToStage1ResultBtn">1단계 결과로 돌아가기</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const TOTAL_QUESTIONS = 10;
+    const TIME_LIMIT = 15;
+
+    let questions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let wrongAttempts = 0;
+    let timeLeft = TIME_LIMIT;
+    let timerId = null;
+    let movingNext = false;
+
+    const equationEl = document.getElementById("equation");
+    const currentNumberEl = document.getElementById("currentNumber");
+    const scoreEl = document.getElementById("score");
+    const streakEl = document.getElementById("streak");
+    const progressBar = document.getElementById("progressBar");
+    const timerBar = document.getElementById("timerBar");
+    const timerText = document.getElementById("timerText");
+    const feedbackEl = document.getElementById("feedback");
+    const checkBtn = document.getElementById("checkBtn");
+    const questionTypeBadge = document.getElementById("questionTypeBadge");
+    const animationQuestion = document.getElementById("animationQuestion");
+    const animationGraph = document.getElementById("animationGraph");
+    const animationBaseEquation = document.getElementById("animationBaseEquation");
+    const animationChoices = document.getElementById("animationChoices");
+    const stage1Tab = document.getElementById("stage1Tab");
+    const stage2Tab = document.getElementById("stage2Tab");
+    const startScreen = document.getElementById("startScreen");
+    const stageTabs = document.getElementById("stageTabs");
+    const startGameBtn = document.getElementById("startGameBtn");
+    let animationFrameId = null;
+    let stage1Finished = false;
+
+    const translationQuestion = document.getElementById("translationQuestion");
+    const doubleTranslationQuestion = document.getElementById("doubleTranslationQuestion");
+    const vertexQuestion = document.getElementById("vertexQuestion");
+
+    const baseEquation = document.getElementById("baseEquation");
+    const doubleBaseEquation = document.getElementById("doubleBaseEquation");
+
+    const translationAmount = document.getElementById("translationAmount");
+    const xTranslationAmount = document.getElementById("xTranslationAmount");
+    const yTranslationAmount = document.getElementById("yTranslationAmount");
+    const vertexX = document.getElementById("vertexX");
+    const vertexY = document.getElementById("vertexY");
+
+    function randomNonZeroInt() {
+      const values = [];
+      for (let i = -9; i <= 9; i++) {
+        if (i !== 0) values.push(i);
+      }
+      return values[Math.floor(Math.random() * values.length)];
+    }
+
+    function coefficientText(a) {
+      if (a === 1) return "";
+      if (a === -1) return "−";
+      return String(a).replace("-", "−");
+    }
+
+    function signedTerm(value) {
+      return value > 0 ? ` + ${value}` : ` − ${Math.abs(value)}`;
+    }
+
+    function shiftedXTerm(p) {
+      if (p > 0) return `(x − ${p})²`;
+      return `(x + ${Math.abs(p)})²`;
+    }
+
+    function equationFromParameters(a, p, q) {
+      const aText = coefficientText(a);
+
+      if (p === 0) return `y = ${aText}x²${q === 0 ? "" : signedTerm(q)}`;
+      return `y = ${aText}${shiftedXTerm(p)}${q === 0 ? "" : signedTerm(q)}`;
+    }
+
+    function createAnimationChoices(a, p, q) {
+      const candidates = [
+        { p, q },
+        { p: -p, q },
+        { p, q: -q },
+        { p: -p, q: -q },
+        { p: 0, q },
+        { p, q: 0 }
+      ];
+
+      const unique = [];
+      const seen = new Set();
+
+      for (const candidate of candidates) {
+        const key = `${candidate.p}|${candidate.q}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          unique.push({
+            p: candidate.p,
+            q: candidate.q,
+            equation: equationFromParameters(a, candidate.p, candidate.q)
+          });
+        }
+      }
+
+      while (unique.length < 4) {
+        const candidate = {
+          p: randomNonZeroInt(),
+          q: randomNonZeroInt()
+        };
+        const key = `${candidate.p}|${candidate.q}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          unique.push({
+            ...candidate,
+            equation: equationFromParameters(a, candidate.p, candidate.q)
+          });
+        }
+      }
+
+      const choices = unique.slice(0, 4);
+      for (let i = choices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [choices[i], choices[j]] = [choices[j], choices[i]];
+      }
+      return choices;
+    }
+
+    function createQuestion() {
+      const a = randomNonZeroInt();
+      const p = randomNonZeroInt();
+      const q = randomNonZeroInt();
+      const aText = coefficientText(a);
+      const base = `y = ${aText}x²`;
+
+      // 다섯 가지 문제 유형을 무작위로 출제
+      const typeNumber = Math.floor(Math.random() * 5);
+
+      if (typeNumber === 0) {
+        return {
+          type: "singleTranslation",
+          equation: `y = ${aText}x²${signedTerm(q)}`,
+          baseEquation: base,
+          axis: "y축",
+          amount: q
+        };
+      }
+
+      if (typeNumber === 1) {
+        return {
+          type: "singleTranslation",
+          equation: `y = ${aText}${shiftedXTerm(p)}`,
+          baseEquation: base,
+          axis: "x축",
+          amount: p
+        };
+      }
+
+      if (typeNumber === 2) {
+        return {
+          type: "doubleTranslation",
+          equation: `y = ${aText}${shiftedXTerm(p)}${signedTerm(q)}`,
+          baseEquation: base,
+          p,
+          q
+        };
+      }
+
+      if (typeNumber === 3) {
+        return {
+          type: "vertex",
+          equation: `y = ${aText}${shiftedXTerm(p)}${signedTerm(q)}`,
+          p,
+          q
+        };
+      }
+
+      return {
+        type: "animationChoice",
+        equation: "",
+        baseEquation: base,
+        a,
+        p,
+        q,
+        choices: createAnimationChoices(a, p, q)
+      };
+    }
+
+    function buildQuestions() {
+      questions = Array.from({ length: TOTAL_QUESTIONS }, createQuestion);
+
+      // 꼭짓점 문제가 최소 2개는 포함되도록 보장
+      const vertexCount = questions.filter(q => q.type === "vertex").length;
+
+      for (let i = vertexCount; i < 2; i++) {
+        const replaceIndex = TOTAL_QUESTIONS - 1 - i;
+        const a = randomNonZeroInt();
+        const p = randomNonZeroInt();
+        const q = randomNonZeroInt();
+        const aText = coefficientText(a);
+
+        questions[replaceIndex] = {
+          type: "vertex",
+          equation: `y = ${aText}${shiftedXTerm(p)}${signedTerm(q)}`,
+          p,
+          q
+        };
+      }
+
+      // 애니메이션 문제가 최소 1개는 포함되도록 보장
+      if (!questions.some(q => q.type === "animationChoice")) {
+        const a = randomNonZeroInt();
+        const p = randomNonZeroInt();
+        const q = randomNonZeroInt();
+        questions[0] = {
+          type: "animationChoice",
+          equation: "",
+          baseEquation: `y = ${coefficientText(a)}x²`,
+          a, p, q,
+          choices: createAnimationChoices(a, p, q)
+        };
+      }
+
+      // 문제 순서 다시 섞기
+      for (let i = questions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [questions[i], questions[j]] = [questions[j], questions[i]];
+      }
+    }
+
+    function resetInputs() {
+      document.querySelectorAll('input[name="axisChoice"]').forEach(radio => {
+        radio.checked = false;
+      });
+
+      translationAmount.value = "";
+      xTranslationAmount.value = "";
+      yTranslationAmount.value = "";
+      vertexX.value = "";
+      vertexY.value = "";
+      document.querySelectorAll('input[name="animationChoice"]').forEach(radio => {
+        radio.checked = false;
+      });
+    }
+
+    function startTimer() {
+      clearInterval(timerId);
+      timeLeft = TIME_LIMIT;
+      updateTimerDisplay();
+
+      timerId = setInterval(() => {
+        timeLeft -= 1;
+        updateTimerDisplay();
+
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          handleWrongAnswer("시간이 다 되었어요. 다시 풀어보세요.");
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      timerText.textContent = `${timeLeft}초`;
+      timerBar.style.width = `${(timeLeft / TIME_LIMIT) * 100}%`;
+
+      if (timeLeft <= 3) {
+        timerText.classList.add("timer-warning");
+      } else {
+        timerText.classList.remove("timer-warning");
+      }
+    }
+
+    function hideAllQuestionTypes() {
+      translationQuestion.classList.add("hidden");
+      doubleTranslationQuestion.classList.add("hidden");
+      vertexQuestion.classList.add("hidden");
+      animationQuestion.classList.add("hidden");
+      cancelAnimationFrame(animationFrameId);
+    }
+
+    function animationToSvgX(x) {
+      return 280 + x * 24;
+    }
+
+    function animationToSvgY(y) {
+      return 175 - y * 24;
+    }
+
+    function makeAnimationCurvePath(a, p, q) {
+      let path = "";
+      let started = false;
+
+      for (let x = -11; x <= 11; x += 0.08) {
+        const y = a * Math.pow(x - p, 2) + q;
+        if (y < -7.5 || y > 7.5) {
+          started = false;
+          continue;
+        }
+
+        path += `${started ? "L" : "M"}${animationToSvgX(x).toFixed(1)},${animationToSvgY(y).toFixed(1)} `;
+        started = true;
+      }
+
+      return path;
+    }
+
+    function renderAnimationQuestion(question) {
+      animationChoices.innerHTML = "";
+      animationBaseEquation.textContent = question.baseEquation;
+
+      question.choices.forEach((choice, index) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "choice-item";
+
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "animationChoice";
+        input.id = `animationChoice${index}`;
+        input.value = `${choice.p}|${choice.q}`;
+
+        const label = document.createElement("label");
+        label.htmlFor = input.id;
+        label.textContent = choice.equation;
+
+        wrapper.appendChild(input);
+        wrapper.appendChild(label);
+        animationChoices.appendChild(wrapper);
+      });
+
+      animationGraph.innerHTML = "";
+
+      for (let value = -10; value <= 10; value++) {
+        const vertical = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        vertical.setAttribute("x1", animationToSvgX(value));
+        vertical.setAttribute("y1", 0);
+        vertical.setAttribute("x2", animationToSvgX(value));
+        vertical.setAttribute("y2", 350);
+        vertical.setAttribute("stroke", "#e4e7ef");
+        vertical.setAttribute("stroke-width", "1");
+        animationGraph.appendChild(vertical);
+
+        const horizontal = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        horizontal.setAttribute("x1", 0);
+        horizontal.setAttribute("y1", animationToSvgY(value));
+        horizontal.setAttribute("x2", 560);
+        horizontal.setAttribute("y2", animationToSvgY(value));
+        horizontal.setAttribute("stroke", "#e4e7ef");
+        horizontal.setAttribute("stroke-width", "1");
+        animationGraph.appendChild(horizontal);
+      }
+
+      const xAxis = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      xAxis.setAttribute("x1", 0);
+      xAxis.setAttribute("y1", 175);
+      xAxis.setAttribute("x2", 560);
+      xAxis.setAttribute("y2", 175);
+      xAxis.setAttribute("stroke", "#111827");
+      xAxis.setAttribute("stroke-width", "2");
+      animationGraph.appendChild(xAxis);
+
+      const yAxis = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      yAxis.setAttribute("x1", 280);
+      yAxis.setAttribute("y1", 0);
+      yAxis.setAttribute("x2", 280);
+      yAxis.setAttribute("y2", 350);
+      yAxis.setAttribute("stroke", "#111827");
+      yAxis.setAttribute("stroke-width", "2");
+      animationGraph.appendChild(yAxis);
+
+      const original = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      original.setAttribute("d", makeAnimationCurvePath(question.a, 0, 0));
+      original.setAttribute("fill", "none");
+      original.setAttribute("stroke", "#aab2c5");
+      original.setAttribute("stroke-width", "4");
+      original.setAttribute("stroke-dasharray", "8 7");
+      animationGraph.appendChild(original);
+
+      const moving = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      moving.setAttribute("fill", "none");
+      moving.setAttribute("stroke", "#3157d5");
+      moving.setAttribute("stroke-width", "5");
+      moving.setAttribute("stroke-linecap", "round");
+      animationGraph.appendChild(moving);
+
+      const duration = 2300;
+      let startTime = null;
+
+      function animate(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const raw = Math.min(1, (timestamp - startTime) / duration);
+        const eased = raw < 0.5
+          ? 2 * raw * raw
+          : 1 - Math.pow(-2 * raw + 2, 2) / 2;
+
+        moving.setAttribute(
+          "d",
+          makeAnimationCurvePath(question.a, question.p * eased, question.q * eased)
+        );
+
+        if (raw < 1) {
+          animationFrameId = requestAnimationFrame(animate);
+        } else {
+          // 이동을 한 번만 실행하고 최종 위치에 그대로 멈춤
+          moving.setAttribute(
+            "d",
+            makeAnimationCurvePath(question.a, question.p, question.q)
+          );
+          animationFrameId = null;
+        }
+      }
+
+      animationFrameId = requestAnimationFrame(animate);
+    }
+
+    function showQuestion() {
+      movingNext = false;
+      wrongAttempts = 0;
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+      checkBtn.disabled = false;
+
+      resetInputs();
+      hideAllQuestionTypes();
+
+      const question = questions[currentIndex];
+
+      equationEl.textContent = question.equation;
+      currentNumberEl.textContent = currentIndex + 1;
+      scoreEl.textContent = score;
+      streakEl.textContent = streak;
+      progressBar.style.width = `${(currentIndex / TOTAL_QUESTIONS) * 100}%`;
+
+      if (question.type === "singleTranslation") {
+        questionTypeBadge.textContent = "평행이동 방향 맞히기";
+        translationQuestion.classList.remove("hidden");
+        baseEquation.textContent = question.baseEquation;
+        translationAmount.focus();
+      }
+
+      if (question.type === "doubleTranslation") {
+        questionTypeBadge.textContent = "두 방향 평행이동";
+        doubleTranslationQuestion.classList.remove("hidden");
+        doubleBaseEquation.textContent = question.baseEquation;
+        xTranslationAmount.focus();
+      }
+
+      if (question.type === "vertex") {
+        questionTypeBadge.textContent = "꼭짓점 맞히기";
+        vertexQuestion.classList.remove("hidden");
+        vertexX.focus();
+      }
+
+      if (question.type === "animationChoice") {
+        questionTypeBadge.textContent = "애니메이션 보고 식 맞히기";
+        animationQuestion.classList.remove("hidden");
+        renderAnimationQuestion(question);
+      }
+
+      startTimer();
+    }
+
+    function getSelectedAxis() {
+      const selected = document.querySelector('input[name="axisChoice"]:checked');
+      return selected ? selected.value : "";
+    }
+
+    function getAnswerCorrectness() {
+      const question = questions[currentIndex];
+
+      if (question.type === "singleTranslation") {
+        return (
+          getSelectedAxis() === question.axis &&
+          Number(translationAmount.value) === question.amount
+        );
+      }
+
+      if (question.type === "doubleTranslation") {
+        return (
+          Number(xTranslationAmount.value) === question.p &&
+          Number(yTranslationAmount.value) === question.q
+        );
+      }
+
+      if (question.type === "animationChoice") {
+        const selected = document.querySelector('input[name="animationChoice"]:checked');
+        return selected ? selected.value === `${question.p}|${question.q}` : false;
+      }
+
+      return (
+        Number(vertexX.value) === question.p &&
+        Number(vertexY.value) === question.q
+      );
+    }
+
+    function focusCurrentInput() {
+      const question = questions[currentIndex];
+
+      if (question.type === "singleTranslation") {
+        translationAmount.focus();
+      } else if (question.type === "doubleTranslation") {
+        xTranslationAmount.focus();
+      } else if (question.type === "vertex") {
+        vertexX.focus();
+      }
+    }
+
+    function handleWrongAnswer(message = "다시 풀어보세요.") {
+      if (movingNext) return;
+
+      wrongAttempts += 1;
+      streak = 0;
+      streakEl.textContent = streak;
+
+      feedbackEl.textContent = message;
+      feedbackEl.className = "feedback wrong";
+
+      resetInputs();
+      focusCurrentInput();
+      startTimer();
+    }
+
+    function checkAnswer() {
+      if (movingNext) return;
+
+      if (!getAnswerCorrectness()) {
+        handleWrongAnswer();
+        return;
+      }
+
+      clearInterval(timerId);
+      movingNext = true;
+
+      const earnedScore = Math.max(0, 10 - wrongAttempts * 2);
+      score += earnedScore;
+      streak += 1;
+
+      scoreEl.textContent = score;
+      streakEl.textContent = streak;
+      feedbackEl.textContent = "정답입니다! 🎉";
+      feedbackEl.className = "feedback correct";
+      checkBtn.disabled = true;
+
+      setTimeout(() => {
+        currentIndex += 1;
+
+        if (currentIndex >= TOTAL_QUESTIONS) {
+          finishGame();
+        } else {
+          showQuestion();
+        }
+      }, 650);
+    }
+
+    function finishGame() {
+      clearInterval(timerId);
+      stage1Finished = true;
+      progressBar.style.width = "100%";
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.remove("hidden");
+      document.getElementById("finalScore").textContent = score;
+
+      let message = "";
+
+      if (score === 100) {
+        message = "완벽합니다! 평행이동과 꼭짓점을 모두 정확하게 이해했어요.";
+      } else if (score >= 80) {
+        message = "훌륭합니다! 괄호 안의 부호와 꼭짓점의 관계도 잘 알고 있어요.";
+      } else if (score >= 60) {
+        message = "잘했어요! y = a(x − p)² + q의 꼭짓점이 (p, q)라는 점을 다시 확인해 보세요.";
+      } else {
+        message = "한 번 더 도전해 보세요. x축 이동량은 괄호 안의 부호와 반대라는 점이 중요합니다.";
+      }
+
+      document.getElementById("resultMessage").textContent = message;
+    }
+
+    function restartGame() {
+      clearInterval(timerId);
+      stage1Finished = false;
+      setActiveStageTab(1);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      buildQuestions();
+
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("stage2Screen").classList.add("hidden");
+      document.getElementById("stage2CompleteScreen").classList.add("hidden");
+      document.getElementById("gameScreen").classList.remove("hidden");
+      showQuestion();
+    }
+
+    checkBtn.addEventListener("click", checkAnswer);
+    document.getElementById("restartBtn").addEventListener("click", restartGame);
+
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Enter") return;
+
+      const resultScreenVisible =
+        !document.getElementById("resultScreen").classList.contains("hidden");
+
+      if (resultScreenVisible) {
+        restartGame();
+      } else {
+        checkAnswer();
+      }
+    });
+
+
+    /* =========================
+       2단계: 그래프 그리기
+       ========================= */
+    const STAGE2_TOTAL_QUESTIONS = 10;
+    const STAGE2_TIME_LIMIT = 60;
+
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const GRAPH_MIN = -10;
+    const GRAPH_MAX = 10;
+    const SVG_SIZE = 720;
+    const PADDING = 60;
+    const GRAPH_SIZE = SVG_SIZE - PADDING * 2;
+    const UNIT = GRAPH_SIZE / (GRAPH_MAX - GRAPH_MIN);
+
+    const stage2Screen = document.getElementById("stage2Screen");
+    const stage2CompleteScreen = document.getElementById("stage2CompleteScreen");
+    const coordinateSvg = document.getElementById("coordinate-plane");
+    const stage2Equation = document.getElementById("stage2Equation");
+    const stage2BaseText = document.getElementById("stage2BaseText");
+    const baseLegendText = document.getElementById("baseLegendText");
+    const pointCount = document.getElementById("pointCount");
+    const stage2TopPointCount = document.getElementById("stage2TopPointCount");
+    const stage2Feedback = document.getElementById("stage2Feedback");
+    const showParabolaBtn = document.getElementById("showParabolaBtn");
+    const checkGraphBtn = document.getElementById("checkGraphBtn");
+    const nextGraphQuestionBtn = document.getElementById("nextGraphQuestionBtn");
+    const targetLegend = document.getElementById("targetLegend");
+    const stage2CurrentNumber = document.getElementById("stage2CurrentNumber");
+    const stage2CorrectCount = document.getElementById("stage2CorrectCount");
+    const stage2TimerText = document.getElementById("stage2TimerText");
+    const stage2TimerBar = document.getElementById("stage2TimerBar");
+    const stage2ProgressBar = document.getElementById("stage2ProgressBar");
+
+    let graphLayers = {};
+    let stage2Questions = [];
+    let stage2Index = 0;
+    let stage2Correct = 0;
+    let stage2TimeLeft = STAGE2_TIME_LIMIT;
+    let stage2TimerId = null;
+    let currentGraphQuestion = null;
+    let studentPoints = [];
+    let targetCurveVisible = false;
+    let stage2Locked = false;
+
+    function createSvgElement(tagName, attributes = {}, text = "") {
+      const element = document.createElementNS(SVG_NS, tagName);
+
+      Object.entries(attributes).forEach(([name, value]) => {
+        element.setAttribute(name, value);
+      });
+
+      if (text !== "") element.textContent = text;
+      return element;
+    }
+
+    function toSvgX(x) {
+      return PADDING + (x - GRAPH_MIN) * UNIT;
+    }
+
+    function toSvgY(y) {
+      return PADDING + (GRAPH_MAX - y) * UNIT;
+    }
+
+    function toMathX(svgX) {
+      return GRAPH_MIN + (svgX - PADDING) / UNIT;
+    }
+
+    function toMathY(svgY) {
+      return GRAPH_MAX - (svgY - PADDING) / UNIT;
+    }
+
+    function drawCoordinatePlane() {
+      coordinateSvg.innerHTML = "";
+
+      graphLayers = {
+        background: createSvgElement("g"),
+        grid: createSvgElement("g"),
+        baseGraph: createSvgElement("g"),
+        targetGraph: createSvgElement("g"),
+        axes: createSvgElement("g"),
+        labels: createSvgElement("g"),
+        points: createSvgElement("g")
+      };
+
+      Object.values(graphLayers).forEach(layer => coordinateSvg.appendChild(layer));
+
+      graphLayers.background.appendChild(
+        createSvgElement("rect", {
+          x: 0, y: 0, width: SVG_SIZE, height: SVG_SIZE, fill: "#ffffff"
+        })
+      );
+
+      for (let value = GRAPH_MIN; value <= GRAPH_MAX; value++) {
+        const x = toSvgX(value);
+        const y = toSvgY(value);
+
+        graphLayers.grid.appendChild(
+          createSvgElement("line", {
+            x1: x, y1: PADDING, x2: x, y2: SVG_SIZE - PADDING, class: "grid-line"
+          })
+        );
+
+        graphLayers.grid.appendChild(
+          createSvgElement("line", {
+            x1: PADDING, y1: y, x2: SVG_SIZE - PADDING, y2: y, class: "grid-line"
+          })
+        );
+      }
+
+      const originX = toSvgX(0);
+      const originY = toSvgY(0);
+      const xAxisEnd = SVG_SIZE - PADDING + 14;
+      const yAxisEnd = PADDING - 14;
+      const arrowSize = 9;
+
+      graphLayers.axes.appendChild(
+        createSvgElement("line", {
+          x1: PADDING, y1: originY, x2: xAxisEnd, y2: originY, class: "axis-line"
+        })
+      );
+
+      graphLayers.axes.appendChild(
+        createSvgElement("polyline", {
+          points: [
+            `${xAxisEnd - arrowSize},${originY - arrowSize}`,
+            `${xAxisEnd},${originY}`,
+            `${xAxisEnd - arrowSize},${originY + arrowSize}`
+          ].join(" "),
+          class: "arrow-head"
+        })
+      );
+
+      graphLayers.axes.appendChild(
+        createSvgElement("line", {
+          x1: originX, y1: SVG_SIZE - PADDING, x2: originX, y2: yAxisEnd, class: "axis-line"
+        })
+      );
+
+      graphLayers.axes.appendChild(
+        createSvgElement("polyline", {
+          points: [
+            `${originX - arrowSize},${yAxisEnd + arrowSize}`,
+            `${originX},${yAxisEnd}`,
+            `${originX + arrowSize},${yAxisEnd + arrowSize}`
+          ].join(" "),
+          class: "arrow-head"
+        })
+      );
+
+      for (let value = -9; value <= 9; value++) {
+        if (value === 0) continue;
+
+        graphLayers.labels.appendChild(
+          createSvgElement("text", {
+            x: toSvgX(value),
+            y: originY + 14,
+            class: "coordinate-number",
+            "text-anchor": "middle",
+            "dominant-baseline": "middle"
+          }, String(value))
+        );
+
+        graphLayers.labels.appendChild(
+          createSvgElement("text", {
+            x: originX - 6,
+            y: toSvgY(value),
+            class: "coordinate-number",
+            "text-anchor": "end",
+            "dominant-baseline": "middle"
+          }, String(value))
+        );
+      }
+
+      graphLayers.labels.appendChild(
+        createSvgElement("text", {
+          x: originX - 5,
+          y: originY + 15,
+          class: "origin-label",
+          "text-anchor": "end"
+        }, "O")
+      );
+
+      graphLayers.labels.appendChild(
+        createSvgElement("text", {
+          x: xAxisEnd - 1,
+          y: originY + 28,
+          class: "axis-label",
+          "text-anchor": "middle"
+        }, "x")
+      );
+
+      graphLayers.labels.appendChild(
+        createSvgElement("text", {
+          x: originX - 19,
+          y: yAxisEnd + 5,
+          class: "axis-label",
+          "text-anchor": "middle",
+          "dominant-baseline": "middle"
+        }, "y")
+      );
+    }
+
+    function graphFunctionValue(question, x) {
+      return question.a * Math.pow(x - question.p, 2) + question.q;
+    }
+
+    function baseFunctionValue(question, x) {
+      return question.a * x * x;
+    }
+
+    function getVisibleIntegerPoints(question) {
+      const points = [];
+
+      for (let x = -9; x <= 9; x++) {
+        const y = graphFunctionValue(question, x);
+
+        if (Number.isInteger(y) && y >= -9 && y <= 9) {
+          points.push({ x, y });
+        }
+      }
+
+      return points;
+    }
+
+    function buildCurvePath(valueFunction) {
+      let path = "";
+      let drawing = false;
+      const step = 0.035;
+
+      for (let x = GRAPH_MIN; x <= GRAPH_MAX + step; x += step) {
+        const y = valueFunction(x);
+        const visible = y >= GRAPH_MIN - 0.5 && y <= GRAPH_MAX + 0.5;
+
+        if (!visible) {
+          drawing = false;
+          continue;
+        }
+
+        path += `${drawing ? "L" : "M"}${toSvgX(x).toFixed(2)},${toSvgY(y).toFixed(2)} `;
+        drawing = true;
+      }
+
+      return path.trim();
+    }
+
+    function drawBaseCurve() {
+      graphLayers.baseGraph.innerHTML = "";
+      graphLayers.baseGraph.appendChild(
+        createSvgElement("path", {
+          d: buildCurvePath(x => baseFunctionValue(currentGraphQuestion, x)),
+          class: "base-curve"
+        })
+      );
+    }
+
+    function drawTargetCurve() {
+      graphLayers.targetGraph.innerHTML = "";
+      graphLayers.targetGraph.appendChild(
+        createSvgElement("path", {
+          d: buildCurvePath(x => graphFunctionValue(currentGraphQuestion, x)),
+          class: "target-curve"
+        })
+      );
+    }
+
+    function createGraphQuestion() {
+      let question;
+      let attempts = 0;
+
+      do {
+        attempts += 1;
+
+        const type = Math.floor(Math.random() * 3);
+        const a = randomNonZeroInt();
+        const p = type === 0 ? 0 : randomNonZeroInt();
+        const q = type === 1 ? 0 : randomNonZeroInt();
+        const aText = coefficientText(a);
+
+        let equation = "";
+
+        if (type === 0) {
+          equation = `y = ${aText}x²${signedTerm(q)}`;
+        } else if (type === 1) {
+          equation = `y = ${aText}${shiftedXTerm(p)}`;
+        } else {
+          equation = `y = ${aText}${shiftedXTerm(p)}${signedTerm(q)}`;
+        }
+
+        question = { type, a, p, q, equation };
+        question.integerPoints = getVisibleIntegerPoints(question);
+
+        if (attempts > 10000) {
+          throw new Error("조건을 만족하는 그래프 문제 생성에 실패했습니다.");
+        }
+      } while (question.integerPoints.length < 5);
+
+      return question;
+    }
+
+    function buildStage2Questions() {
+      stage2Questions = [];
+      const used = new Set();
+
+      while (stage2Questions.length < STAGE2_TOTAL_QUESTIONS) {
+        const question = createGraphQuestion();
+        const key = `${question.a}|${question.p}|${question.q}`;
+
+        if (!used.has(key)) {
+          used.add(key);
+          stage2Questions.push(question);
+        }
+      }
+    }
+
+    function renderStudentPoints() {
+      graphLayers.points.innerHTML = "";
+
+      studentPoints.forEach((point, index) => {
+        const circle = createSvgElement("circle", {
+          cx: toSvgX(point.x),
+          cy: toSvgY(point.y),
+          r: 7,
+          class: "student-point"
+        });
+
+        circle.addEventListener("click", event => {
+          event.stopPropagation();
+          if (stage2Locked) return;
+          studentPoints.splice(index, 1);
+          renderStudentPoints();
+        });
+
+        graphLayers.points.appendChild(circle);
+      });
+
+      pointCount.textContent = studentPoints.length;
+      stage2TopPointCount.textContent = studentPoints.length;
+    }
+
+    function clearStudentPoints() {
+      if (stage2Locked) return;
+      studentPoints = [];
+      renderStudentPoints();
+      stage2Feedback.textContent = "";
+      stage2Feedback.className = "stage2-feedback";
+    }
+
+    function updateStage2Status() {
+      stage2CurrentNumber.textContent = stage2Index + 1;
+      stage2CorrectCount.textContent = stage2Correct;
+      stage2ProgressBar.style.width =
+        `${(stage2Index / STAGE2_TOTAL_QUESTIONS) * 100}%`;
+    }
+
+    function updateStage2Timer() {
+      stage2TimerText.textContent = `${stage2TimeLeft}초`;
+      stage2TimerBar.style.width =
+        `${(stage2TimeLeft / STAGE2_TIME_LIMIT) * 100}%`;
+
+      if (stage2TimeLeft <= 10) {
+        stage2TimerText.classList.add("timer-warning");
+      } else {
+        stage2TimerText.classList.remove("timer-warning");
+      }
+    }
+
+    function startStage2Timer() {
+      clearInterval(stage2TimerId);
+      stage2TimeLeft = STAGE2_TIME_LIMIT;
+      updateStage2Timer();
+
+      stage2TimerId = setInterval(() => {
+        stage2TimeLeft -= 1;
+        updateStage2Timer();
+
+        if (stage2TimeLeft <= 0) {
+          clearInterval(stage2TimerId);
+          handleStage2Timeout();
+        }
+      }, 1000);
+    }
+
+    function showStage2Question() {
+      stage2Locked = false;
+      currentGraphQuestion = stage2Questions[stage2Index];
+      studentPoints = [];
+      targetCurveVisible = false;
+
+      stage2Equation.textContent = currentGraphQuestion.equation;
+
+      const baseText = `y = ${coefficientText(currentGraphQuestion.a)}x²`;
+      stage2BaseText.textContent = baseText;
+      baseLegendText.textContent = `기준 그래프 ${baseText}`;
+
+      stage2Feedback.textContent = "";
+      stage2Feedback.className = "stage2-feedback";
+      targetLegend.classList.add("hidden");
+      checkGraphBtn.disabled = true;
+      showParabolaBtn.disabled = false;
+      nextGraphQuestionBtn.classList.add("hidden");
+
+      drawCoordinatePlane();
+      drawBaseCurve();
+      renderStudentPoints();
+      updateStage2Status();
+      startStage2Timer();
+    }
+
+    function getSvgPointer(event) {
+      const point = coordinateSvg.createSVGPoint();
+      point.x = event.clientX;
+      point.y = event.clientY;
+      return point.matrixTransform(coordinateSvg.getScreenCTM().inverse());
+    }
+
+    function addStudentPoint(event) {
+      if (!currentGraphQuestion || stage2Locked) return;
+
+      const svgPoint = getSvgPointer(event);
+
+      if (
+        svgPoint.x < PADDING ||
+        svgPoint.x > SVG_SIZE - PADDING ||
+        svgPoint.y < PADDING ||
+        svgPoint.y > SVG_SIZE - PADDING
+      ) {
+        return;
+      }
+
+      // 정수 좌표에만 점을 찍을 수 있도록 스냅
+      const x = Math.round(toMathX(svgPoint.x));
+      const y = Math.round(toMathY(svgPoint.y));
+
+      if (x < -9 || x > 9 || y < -9 || y > 9) {
+        stage2Feedback.textContent = "x좌표와 y좌표가 모두 -9부터 9 사이인 점을 찍어 주세요.";
+        stage2Feedback.className = "stage2-feedback wrong";
+        return;
+      }
+
+      const duplicate = studentPoints.some(point => point.x === x && point.y === y);
+
+      if (duplicate) {
+        stage2Feedback.textContent = "이미 찍은 점입니다.";
+        stage2Feedback.className = "stage2-feedback wrong";
+        return;
+      }
+
+      studentPoints.push({ x, y });
+      renderStudentPoints();
+
+      stage2Feedback.textContent =
+        studentPoints.length < 5
+          ? `정수 좌표의 점을 ${5 - studentPoints.length}개 더 찍어 보세요.`
+          : "5개 이상 찍었습니다. 포물선을 나타내 보세요.";
+      stage2Feedback.className = "stage2-feedback";
+    }
+
+    function showTargetParabola() {
+      if (stage2Locked) return;
+
+      if (studentPoints.length < 5) {
+        stage2Feedback.textContent = "먼저 정수 좌표의 점을 5개 이상 찍어 주세요.";
+        stage2Feedback.className = "stage2-feedback wrong";
+        return;
+      }
+
+      drawTargetCurve();
+      targetCurveVisible = true;
+      targetLegend.classList.remove("hidden");
+      checkGraphBtn.disabled = false;
+      showParabolaBtn.disabled = true;
+
+      stage2Feedback.textContent =
+        "주황색 포물선과 찍은 점을 비교한 뒤 정답을 확인하세요.";
+      stage2Feedback.className = "stage2-feedback";
+    }
+
+    function checkGraphAnswer() {
+      if (stage2Locked) return;
+
+      if (!targetCurveVisible) {
+        stage2Feedback.textContent = "먼저 포물선 나타내기 버튼을 눌러 주세요.";
+        stage2Feedback.className = "stage2-feedback wrong";
+        return;
+      }
+
+      const correctPoints = studentPoints.filter(point =>
+        point.y === graphFunctionValue(currentGraphQuestion, point.x)
+      );
+
+      if (correctPoints.length >= 5) {
+        clearInterval(stage2TimerId);
+        stage2Locked = true;
+        stage2Correct += 1;
+        stage2CorrectCount.textContent = stage2Correct;
+
+        stage2Feedback.textContent =
+          "정답입니다! 그래프를 확인한 뒤 다음 문제 버튼을 눌러 주세요. 🎉";
+        stage2Feedback.className = "stage2-feedback correct";
+        nextGraphQuestionBtn.classList.remove("hidden");
+      } else {
+        stage2Feedback.textContent =
+          `현재 ${correctPoints.length}개의 점이 포물선 위에 있습니다. 5개 이상 맞혀야 합니다.`;
+        stage2Feedback.className = "stage2-feedback wrong";
+      }
+    }
+
+    function handleStage2Timeout() {
+      if (stage2Locked) return;
+      stage2Locked = true;
+
+      drawTargetCurve();
+      targetLegend.classList.remove("hidden");
+      showParabolaBtn.disabled = true;
+      checkGraphBtn.disabled = true;
+
+      stage2Feedback.textContent =
+        "시간이 다 되었습니다. 정답 그래프를 확인한 뒤 다음 문제 버튼을 눌러 주세요.";
+      stage2Feedback.className = "stage2-feedback wrong";
+      nextGraphQuestionBtn.classList.remove("hidden");
+    }
+
+    function goToNextStage2Question() {
+      stage2Index += 1;
+
+      if (stage2Index >= STAGE2_TOTAL_QUESTIONS) {
+        finishStage2();
+      } else {
+        showStage2Question();
+      }
+    }
+
+    function finishStage2() {
+      clearInterval(stage2TimerId);
+      stage2Screen.classList.add("hidden");
+      stage2CompleteScreen.classList.remove("hidden");
+
+      document.getElementById("stage2FinalCorrect").textContent = stage2Correct;
+
+      let message = "";
+      if (stage2Correct === 10) {
+        message = "완벽합니다! 이차함수의 평행이동과 그래프의 위치를 정확하게 이해했어요.";
+      } else if (stage2Correct >= 8) {
+        message = "훌륭합니다! 기준 그래프를 이용해 대부분의 포물선을 정확히 찾았습니다.";
+      } else if (stage2Correct >= 5) {
+        message = "잘했습니다! 꼭짓점과 대칭인 점들을 함께 찾아보면 더 쉽게 그릴 수 있습니다.";
+      } else {
+        message = "다시 도전해 보세요. 꼭짓점을 먼저 찾고 좌우 대칭인 정수 좌표의 점을 찾아보세요.";
+      }
+
+      document.getElementById("stage2FinalMessage").textContent = message;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startStage2Game() {
+      clearInterval(stage2TimerId);
+      setActiveStageTab(2);
+      stage2Index = 0;
+      stage2Correct = 0;
+      buildStage2Questions();
+
+      document.getElementById("resultScreen").classList.add("hidden");
+      stage2CompleteScreen.classList.add("hidden");
+      stage2Screen.classList.remove("hidden");
+
+      showStage2Question();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openStage2() {
+      startStage2Game();
+    }
+
+    function returnToStage1Result() {
+      clearInterval(stage2TimerId);
+      setActiveStageTab(1);
+      stage2Screen.classList.add("hidden");
+      stage2CompleteScreen.classList.add("hidden");
+      document.getElementById("resultScreen").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    coordinateSvg.addEventListener("click", addStudentPoint);
+    document.getElementById("continueStage2Btn").addEventListener("click", openStage2);
+    document.getElementById("backToResultBtn").addEventListener("click", returnToStage1Result);
+    document.getElementById("clearPointsBtn").addEventListener("click", clearStudentPoints);
+    document.getElementById("retryStage2Btn").addEventListener("click", startStage2Game);
+    document.getElementById("backToStage1ResultBtn").addEventListener("click", returnToStage1Result);
+    showParabolaBtn.addEventListener("click", showTargetParabola);
+    checkGraphBtn.addEventListener("click", checkGraphAnswer);
+    nextGraphQuestionBtn.addEventListener("click", goToNextStage2Question);
+
+
+
+    function beginGameFromStartScreen() {
+      startScreen.classList.add("hidden");
+      stageTabs.classList.remove("hidden");
+      setActiveStageTab(1);
+
+      document.getElementById("gameScreen").classList.remove("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+      stage2Screen.classList.add("hidden");
+      stage2CompleteScreen.classList.add("hidden");
+
+      startTimer();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setActiveStageTab(stageNumber) {
+      stage1Tab.classList.toggle("active", stageNumber === 1);
+      stage2Tab.classList.toggle("active", stageNumber === 2);
+    }
+
+    function hideEveryStageScreen() {
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+      stage2Screen.classList.add("hidden");
+      stage2CompleteScreen.classList.add("hidden");
+    }
+
+    function selectStage1() {
+      clearInterval(stage2TimerId);
+      hideEveryStageScreen();
+      setActiveStageTab(1);
+
+      if (stage1Finished) {
+        document.getElementById("resultScreen").classList.remove("hidden");
+      } else {
+        document.getElementById("gameScreen").classList.remove("hidden");
+        startTimer();
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function selectStage2() {
+      clearInterval(timerId);
+      hideEveryStageScreen();
+      setActiveStageTab(2);
+
+      if (stage2Questions.length === 0 || stage2Index >= STAGE2_TOTAL_QUESTIONS) {
+        startStage2Game();
+      } else {
+        stage2Screen.classList.remove("hidden");
+        if (!stage2Locked) startStage2Timer();
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    startGameBtn.addEventListener("click", beginGameFromStartScreen);
+    stage1Tab.addEventListener("click", selectStage1);
+    stage2Tab.addEventListener("click", selectStage2);
+
+    buildQuestions();
+    showQuestion();
+    clearInterval(timerId);
+    document.getElementById("gameScreen").classList.add("hidden");
+    startScreen.classList.remove("hidden");
+    stageTabs.classList.add("hidden");
+  </script>
+</body>
+</html>
